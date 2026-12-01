@@ -168,59 +168,6 @@
       </div>
     </section>
 
-    <!-- Form Tambah Catatan Dokumentasi -->
-    <section class="section section-alt" id="catatan">
-      <div class="container form-layout">
-        <div class="form-intro">
-          <span class="eyebrow">Input Lapangan</span>
-          <h2>Tambah Catatan Dokumentasi Sesi</h2>
-          <p>
-            Catat kegiatan pengabdian yang baru saja berlangsung agar langsung tampil di daftar dokumentasi halaman ini. Data tersimpan otomatis di peramban (<em>localStorage</em>) perangkat Anda.
-          </p>
-          <button type="button" class="btn btn-ghost" id="resetDocsBtn">Kembalikan ke Data Bawaan</button>
-        </div>
-
-        <form class="doc-form" id="docForm">
-          <div class="form-group">
-            <label for="docTitle">Judul Kegiatan *</label>
-            <input type="text" id="docTitle" name="title" 
-             />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="docCategory">Pilar Program *</label>
-              <select id="docCategory" name="category" required>
-                <option value="Pendidikan & Literasi">Pendidikan &amp; Literasi</option>
-                <option value="Lingkungan & Sarana">Lingkungan &amp; Sarana</option>
-                <option value="Sosial & Syiar Umat">Sosial &amp; Syiar Umat</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="docDate">Tanggal Pelaksanaan *</label>
-              <input type="date" id="docDate" name="date" required />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="docLocation">Lokasi Pondok / Area *</label>
-              <input type="text" id="docLocation" name="location" placeholder="Contoh: Masjid Darussalam / Asrama Putra" required />
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="docSummary">Ringkasan Pelaksanaan &amp; Hasil *</label>
-            <textarea id="docSummary" name="summary" rows="4" placeholder="Tuliskan jalannya kegiatan..." required></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-full">Simpan ke Dokumentasi</button>
-          <p class="form-feedback" id="formFeedback" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
-  </main>
 
   <!-- Footer -->
   <footer class="footer">
