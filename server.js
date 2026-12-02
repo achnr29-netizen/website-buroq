@@ -240,10 +240,9 @@ app.post("/api/docs", requireAdmin, (req, res) => {
     const category = String(req.body?.category || "").trim();
     const date = String(req.body?.date || "").trim();
     const location = String(req.body?.location || "").trim();
-    const pic = String(req.body?.pic || "").trim();
     const summary = String(req.body?.summary || "").trim();
 
-    if (!title || !category || !date || !location || !pic || !summary) {
+    if (!title || !category || !date || !location || !summary) {
       if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
       return res.status(400).json({ message: "Harap lengkapi seluruh kolom wajib (*)." });
     }

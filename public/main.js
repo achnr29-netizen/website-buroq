@@ -205,7 +205,6 @@ function renderDocs() {
             <div class="doc-meta">
               <div><strong>Tanggal:</strong> ${escapeHTML(formatTanggalID(item.date))}</div>
               <div><strong>Lokasi:</strong> ${escapeHTML(item.location)}</div>
-              <div><strong>PJ:</strong> ${escapeHTML(item.pic)}</div>
             </div>
             <div class="doc-card-actions">
               <button type="button" class="doc-open-btn" data-id="${escapeHTML(item.id)}">
@@ -236,7 +235,6 @@ function openModal(docId) {
   modalTitle.textContent = item.title;
   modalDate.textContent = formatTanggalID(item.date);
   modalLocation.textContent = item.location;
-  modalPic.textContent = item.pic;
   modalSummary.textContent = item.summary;
 
   detailModal.classList.add("open");
@@ -403,7 +401,6 @@ if (docForm) {
     const category = document.getElementById("docCategory").value;
     const date = document.getElementById("docDate").value;
     const location = document.getElementById("docLocation").value.trim();
-    const pic = document.getElementById("docPic").value.trim();
     const summary = document.getElementById("docSummary").value.trim();
 
     if (!title || !category || !date || !location || !pic || !summary) {
@@ -417,7 +414,6 @@ if (docForm) {
     formData.append("category", category);
     formData.append("date", date);
     formData.append("location", location);
-    formData.append("pic", pic);
     formData.append("summary", summary);
     if (selectedPhotoFile) {
       formData.append("photo", selectedPhotoFile);

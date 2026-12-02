@@ -222,11 +222,8 @@
               <input type="text" id="docLocation" placeholder="Contoh: Aula Utama Pondok" required />
             </div>
 
-            <div class="form-group">
-              <label for="docPic">Penanggung Jawab (PJ) *</label>
-              <input type="text" id="docPic" placeholder="Contoh: Divisi Pendidikan" required />
-            </div>
-          </div>
+            
+         
 
           <div class="form-group">
             <label for="docPhoto">Foto Dokumentasi (Maks. 5 MB)</label>
@@ -238,4 +235,72 @@
           </div>
 
           <div class="form-group">
-            <label for="docSummary">Deskripsi &amp; Catatan Kegiatan *</label
+            <label for="docSummary">Deskripsi &amp; Catatan Kegiatan *</label>
+            <textarea id="docSummary" rows="4" placeholder="Tuliskan ringkasan jalannya kegiatan, peserta, dan hasil yang dicapai..." required></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Publikasikan Dokumentasi</button>
+          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="assets/logo-buroq.png" alt="Logo BUROQ" class="footer-logo" onerror="this.onerror=null;this.src='assets/logo-buroq.svg';" />
+        <div>
+          <strong>BUROQ</strong>
+          <p>Profil &amp; Dokumentasi Pengabdian Santri Pondok Pesantren</p>
+        </div>
+      </div>
+      <div class="footer-right">
+        <p class="footer-copy">&copy; <span id="yearNow"></span> BUROQ Pengabdian Santri &bull; All rights reserved.</p>
+        <button type="button" class="footer-admin-link" id="footerAdminBtn">Akses Admin</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Detail Dokumentasi -->
+  <div class="modal-backdrop" id="detailModal" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Tutup jendela detail">&times;</button>
+      <img id="modalImage" class="modal-image" alt="Foto dokumentasi kegiatan" hidden />
+      <span class="modal-badge" id="modalCategory"></span>
+      <h3 id="modalTitle"></h3>
+      <div class="modal-meta">
+        <span id="modalDate"></span>
+        <span>&bull;</span>
+        <span id="modalLocation"></span>
+        <span>&bull;</span>
+        <span id="modalPic"></span>
+      </div>
+      <p class="modal-body" id="modalSummary"></p>
+    </div>
+  </div>
+
+  <!-- Modal Login Admin -->
+  <div class="modal-backdrop" id="adminLoginModal" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+      <button class="modal-close" id="adminLoginClose" aria-label="Tutup jendela login">&times;</button>
+      <span class="modal-badge">Otorisasi Pengurus</span>
+      <h3 id="adminModalTitle">Masuk Sebagai Admin</h3>
+      <p class="admin-modal-desc">
+        Masukkan PIN Admin Team BUROQ untuk membuka akses unggah foto dan pengelolaan arsip di server.
+      </p>
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label for="adminPinInput">PIN Admin</label>
+          <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin..." autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Masuk Mode Admin</button>
+        <p class="form-feedback" id="adminLoginError" role="alert"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>

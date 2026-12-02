@@ -1,0 +1,72 @@
+[
+  {
+    "id": "doc-1796199847464",
+    "title": "Memperbaiki Atap",
+    "category": "Lingkungan & Sarana",
+    "date": "2026-10-27",
+    "location": "Atap Asta{pesarean}",
+    "pic": "team buroq",
+    "image": "/uploads/buroq-1796199847450-642ade29.jpg",
+    "summary": "Memperbaki atap bocor di pesarean"
+  },
+  {
+    "id": "doc-1",
+    "title": "Pendampingan Muroja'ah & Hafalan Juz Amma",
+    "category": "Pendidikan & Literasi",
+    "date": "2026-11-18",
+    "location": "Asrama Putra Blok B",
+    "pic": "Divisi Pendidikan Santri",
+    "image": "",
+    "summary": "Kegiatan pendampingan setoran hafalan dan pembenahan makhrajul huruf ba'da Maghrib hingga Isya. Santri pengabdi membimbing kelompok kecil secara bergilir serta mencatat progres harian tiap santri."
+  },
+  {
+    "id": "doc-2",
+    "title": "Apel Adab & Pembiasaan Shalat Berjamaah",
+    "category": "Pendidikan & Literasi",
+    "date": "2026-11-20",
+    "location": "Masjid Utama Pondok",
+    "pic": "Sie Pembinaan & Ketertiban",
+    "image": "",
+    "summary": "Pengkondisian shaf jamaah, pembacaan wirid bersama, serta penyampaian nasihat singkat mengenai adab menuntut ilmu dan menjaga ketenangan lingkungan masjid."
+  },
+  {
+    "id": "doc-3",
+    "title": "Kerja Bakti Sanitasi & Penataan Taman Pondok",
+    "category": "Lingkungan & Sarana",
+    "date": "2026-11-22",
+    "location": "Halaman & Saluran Air Pondok",
+    "pic": "Divisi Kebersihan & Sarana",
+    "image": "",
+    "summary": "Pembersihan saluran air menjelang musim hujan, pemangkasan tanaman liar, serta penataan area jemuran dan tempat wudhu agar tetap bersih dan sehat."
+  },
+  {
+    "id": "doc-4",
+    "title": "Bakti Sosial & Pembagian Paket Sembako Warga",
+    "category": "Sosial & Syiar Umat",
+    "date": "2026-11-24",
+    "location": "Lingkungan Sekitar Pondok",
+    "pic": "Tim Khidmah Masyarakat",
+    "image": "",
+    "summary": "Penyaluran paket kebutuhan pokok kepada keluarga dhuafa dan lansia di sekitar pondok sebagai wujud silaturahmi serta kepedulian sosial santri BUROQ."
+  },
+  {
+    "id": "doc-5",
+    "title": "Kelas Bahasa Arab & Percakapan Harian",
+    "category": "Pendidikan & Literasi",
+    "date": "2026-11-26",
+    "location": "Ruang Kelas 04",
+    "pic": "Divisi Bahasa & Literasi",
+    "image": "",
+    "summary": "Latihan muhadatsah tematik seputar aktivitas pondok, penambahan mufrodat baru, dan simulasi dialog singkat untuk meningkatkan kepercayaan diri berbahasa."
+  },
+  {
+    "id": "doc-6",
+    "title": "Piket Kebersihan Asrama & Audit Fasilitas",
+    "category": "Lingkungan & Sarana",
+    "date": "2026-11-29",
+    "location": "Komplek Asrama Santri",
+    "pic": "Koordinator Pengabdian",
+    "image": "",
+    "summary": "Pemeriksaan rutin kebersihan kamar, penerangan, serta pendataan perlengkapan yang membutuhkan perbaikan ringan agar kenyamanan belajar santri terjaga."
+  }
+]
