@@ -119,6 +119,21 @@
       </section>
     </div>
   </main>
+  <form id="adminLoginForm" novalidate>
+  <div class="form-group">
+    <label for="adminEmailInput">Email Admin</label>
+    <input type="email" id="adminEmailInput" placeholder="admin@buroq.org" autocomplete="username" required />
+  </div>
+  <div class="form-group">
+    <label for="adminPasswordInput">Password Admin</label>
+    <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin..." autocomplete="current-password" required />
+  </div>
+  <button type="submit" class="btn btn-primary btn-full">Masuk Mode Admin</button>
+  <p class="form-feedback" id="adminLoginError" role="alert"></p>
+</form>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 
   <script src="admin.js"></script>
 </body>

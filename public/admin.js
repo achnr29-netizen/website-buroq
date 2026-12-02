@@ -1,5 +1,7 @@
 
-const ADMIN_TOKEN_KEY = "buroq_admin_jwt";
+const { url, publishableKey, bucket = "buroq-photos" } = window.BUROQ_SUPABASE || {};
+const sb = window.supabase.createClient(url, publishableKey);
+
 let selectedPhotoFile = null;
 let editingDocId = null;
 let removeExistingPhoto = false;
@@ -8,7 +10,8 @@ let docsData = [];
 const adminLoginCard = document.getElementById("adminLoginCard");
 const adminDashboard = document.getElementById("adminDashboard");
 const adminLoginForm = document.getElementById("adminLoginForm");
-const adminPinInput = document.getElementById("adminPinInput");
+const adminEmailInput = document.getElementById("adminEmailInput");
+const adminPasswordInput = document.getElementById("adminPasswordInput");
 const adminLoginError = document.getElementById("adminLoginError");
 const adminLogoutBtn = document.getElementById("adminLogoutBtn");
 const docForm = document.getElementById("docForm");
@@ -26,23 +29,6 @@ const docPhotoInput = document.getElementById("docPhoto");
 const photoPreviewWrap = document.getElementById("photoPreviewWrap");
 const photoPreviewImg = document.getElementById("photoPreviewImg");
 const removePhotoBtn = document.getElementById("removePhotoBtn");
-
-function getToken() {
-  try {
-    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || "";
-  } catch {
-    return "";
-  }
-}
-
-function setToken(token) {
-  try {
-    if (token) sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-    else sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-  } catch {
-    // Abaikan jika sessionStorage dibatasi
-  }
-}
 
 function setAuthenticated(auth) {
   adminLoginCard.hidden = auth;
@@ -115,9 +101,55 @@ function escapeHTML(str = "") {
     .replace(/'/g, "&#39;");
 }
 
+function extractStoragePath(imageUrl) {
+  if (!imageUrl) return null;
+  const marker = `/storage/v1/object/public/${bucket}/`;
+  const idx = imageUrl.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(imageUrl.slice(idx + marker.length));
+}
+
+async function uploadPhoto(file) {
+  const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const filePath = `docs/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext || "jpg"}`;
+
+  const { error } = await sb.storage.from(bucket).upload(filePath, file, {
+    contentType: file.type,
+    upsert: false
+  });
+  if (error) throw new Error(error.message);
+
+  const { data } = sb.storage.from(bucket).getPublicUrl(filePath);
+  return data.publicUrl;
+}
+
+async function deletePhoto(imageUrl) {
+  const filePath = extractStoragePath(imageUrl);
+  if (!filePath) return;
+  await sb.storage.from(bucket).remove([filePath]);
+}
+
 async function loadDocs() {
-  const res = await fetch("/api/docs");
-  docsData = await res.json();
+  const { data, error } = await sb
+    .from("docs")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    formFeedback.style.color = "#b91c1c";
+    formFeedback.textContent = error.message;
+    return;
+  }
+
+  docsData = (data || []).map((row) => ({
+    id: row.id,
+    title: row.title,
+    category: row.category,
+    date: row.date,
+    location: row.location,
+    image: row.image_url || "",
+    summary: row.summary
+  }));
   renderAdminList();
 }
 
@@ -155,50 +187,36 @@ function renderAdminList() {
 }
 
 async function checkSession() {
-  const token = getToken();
-  if (!token) {
-    setAuthenticated(false);
-    return;
-  }
-  const res = await fetch("/api/admin/verify", {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-  if (res.ok) {
-    setAuthenticated(true);
+  const { data } = await sb.auth.getSession();
+  const isLoggedIn = Boolean(data && data.session);
+  setAuthenticated(isLoggedIn);
+  if (isLoggedIn) {
     loadDocs();
-  } else {
-    setToken("");
-    setAuthenticated(false);
   }
 }
 
 adminLoginForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const pin = adminPinInput.value.trim();
-  if (!pin) return;
+  const email = adminEmailInput.value.trim();
+  const password = adminPasswordInput.value;
+  if (!email || !password) return;
 
-  const res = await fetch("/api/admin/login", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ pin })
-  });
-  const data = await res.json();
-  if (!res.ok) {
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
     adminLoginError.style.color = "#b91c1c";
-    adminLoginError.textContent = data.message || "PIN Admin salah.";
+    adminLoginError.textContent = error.message || "Email atau password admin salah.";
     return;
   }
 
-  setToken(data.token);
   adminLoginError.textContent = "";
   setAuthenticated(true);
   loadDocs();
 });
 
 if (adminLogoutBtn) {
-  adminLogoutBtn.addEventListener("click", () => {
+  adminLogoutBtn.addEventListener("click", async () => {
+    await sb.auth.signOut();
     exitEditMode(true);
-    setToken("");
     setAuthenticated(false);
   });
 }
@@ -238,42 +256,70 @@ if (cancelEditBtn) {
 
 docForm.addEventListener("submit", async (e) => {
   e.preventDefault();
-  const formData = new FormData();
-  formData.append("title", document.getElementById("docTitle").value.trim());
-  formData.append("category", document.getElementById("docCategory").value);
-  formData.append("date", document.getElementById("docDate").value);
-  formData.append("location", document.getElementById("docLocation").value.trim());
-  formData.append("summary", document.getElementById("docSummary").value.trim());
-  if (selectedPhotoFile) {
-    formData.append("photo", selectedPhotoFile);
-  }
-  if (editingDocId && removeExistingPhoto && !selectedPhotoFile) {
-    formData.append("removePhoto", "true");
-  }
+  const title = document.getElementById("docTitle").value.trim();
+  const category = document.getElementById("docCategory").value;
+  const date = document.getElementById("docDate").value;
+  const location = document.getElementById("docLocation").value.trim();
+  const summary = document.getElementById("docSummary").value.trim();
 
-  const isEditing = Boolean(editingDocId);
-  const url = isEditing ? `/api/docs/${encodeURIComponent(editingDocId)}` : "/api/docs";
-  const method = isEditing ? "PUT" : "POST";
-
-  const res = await fetch(url, {
-    method,
-    headers: { Authorization: `Bearer ${getToken()}` },
-    body: formData
-  });
-  const result = await res.json();
-  if (!res.ok) {
+  if (!title || !category || !date || !location || !summary) {
     formFeedback.style.color = "#b91c1c";
-    formFeedback.textContent = result.message || "Gagal menyimpan.";
+    formFeedback.textContent = "Harap lengkapi seluruh kolom wajib (*).";
     return;
   }
 
-  docsData = result.docs || [];
-  renderAdminList();
-  exitEditMode(true);
-  formFeedback.style.color = "#15803d";
-  formFeedback.textContent = isEditing
-    ? "Foto & dokumentasi berhasil diperbarui."
-    : "Dokumentasi berhasil disimpan.";
+  try {
+    if (editingDocId) {
+      const existing = docsData.find((d) => d.id === editingDocId);
+      let imageUrl = existing ? existing.image || "" : "";
+
+      if (selectedPhotoFile) {
+        if (imageUrl) await deletePhoto(imageUrl);
+        imageUrl = await uploadPhoto(selectedPhotoFile);
+      } else if (removeExistingPhoto) {
+        if (imageUrl) await deletePhoto(imageUrl);
+        imageUrl = "";
+      }
+
+      const { error } = await sb
+        .from("docs")
+        .update({ title, category, date, location, image_url: imageUrl, summary })
+        .eq("id", editingDocId);
+
+      if (error) throw new Error(error.message);
+
+      exitEditMode(true);
+      await loadDocs();
+      formFeedback.style.color = "#15803d";
+      formFeedback.textContent = "Foto & dokumentasi berhasil diperbarui.";
+    } else {
+      let imageUrl = "";
+      if (selectedPhotoFile) {
+        imageUrl = await uploadPhoto(selectedPhotoFile);
+      }
+
+      const newId = `doc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      const { error } = await sb.from("docs").insert({
+        id: newId,
+        title,
+        category,
+        date,
+        location,
+        image_url: imageUrl,
+        summary
+      });
+
+      if (error) throw new Error(error.message);
+
+      exitEditMode(true);
+      await loadDocs();
+      formFeedback.style.color = "#15803d";
+      formFeedback.textContent = "Dokumentasi berhasil dipublikasikan.";
+    }
+  } catch (err) {
+    formFeedback.style.color = "#b91c1c";
+    formFeedback.textContent = err.message || "Gagal menyimpan data.";
+  }
 });
 
 if (adminDocsList) {
@@ -287,30 +333,28 @@ if (adminDocsList) {
     const delBtn = e.target.closest(".doc-delete-btn");
     if (!delBtn) return;
     const id = delBtn.dataset.deleteId;
-    const res = await fetch(`/api/docs/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${getToken()}` }
-    });
-    const result = await res.json();
-    if (res.ok) {
+    const target = docsData.find((d) => d.id === id);
+
+    if (target && target.image) {
+      await deletePhoto(target.image);
+    }
+    const { error } = await sb.from("docs").delete().eq("id", id);
+    if (!error) {
       if (editingDocId === id) exitEditMode(true);
-      docsData = result.docs || [];
-      renderAdminList();
+      await loadDocs();
     }
   });
 }
 
 if (resetDocsBtn) {
   resetDocsBtn.addEventListener("click", async () => {
-    const res = await fetch("/api/docs/reset", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${getToken()}` }
-    });
-    const result = await res.json();
-    if (res.ok) {
+    for (const item of docsData) {
+      if (item.image) await deletePhoto(item.image);
+    }
+    const { error } = await sb.from("docs").delete().neq("id", "");
+    if (!error) {
       exitEditMode(true);
-      docsData = result.docs || [];
-      renderAdminList();
+      await loadDocs();
     }
   });
 }

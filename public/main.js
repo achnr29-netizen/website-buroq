@@ -1,7 +1,42 @@
 const API_BASE = "";
 
-let activeCategory = "Semua";
+const { url, publishableKey } = window.BUROQ_SUPABASE || {};
+const sb = window.supabase.createClient(url, publishableKey);
+
 let docsData = [];
+let activeCategory = "Semua";
+
+function normalizeDoc(row = {}) {
+  return {
+    id: String(row.id || ""),
+    title: String(row.title || ""),
+    category: String(row.category || ""),
+    date: String(row.date || ""),
+    location: String(row.location || ""),
+    image: String(row.image_url || ""),
+    summary: String(row.summary || "")
+  };
+}
+
+async function fetchPublicDocs() {
+  const { data, error } = await sb
+    .from("docs")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Gagal memuat dokumentasi:", error.message);
+    docsData = [];
+  } else {
+    docsData = Array.isArray(data) ? data.map(normalizeDoc) : [];
+  }
+
+  renderDocs();
+  updateStats();
+}
+
+// Panggil fetchPublicDocs() saat halaman siap
+fetchPublicDocs();
 
 const docsGrid = document.getElementById("docsGrid");
 const filterBar = document.getElementById("filterBar");
