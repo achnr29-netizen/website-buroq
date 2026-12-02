@@ -1,22 +1,39 @@
-require("dotenv").config();
+
 const express = require("express");
-const cors = require("cors");
-const multer = require("multer");
-const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const multer = require("multer");
+
+// Memuat variabel dari .env jika tersedia (Node 20.6+ mendukung process.loadEnvFile)
+const envPath = path.join(__dirname, ".env");
+if (fs.existsSync(envPath) && typeof process.loadEnvFile === "function") {
+  try {
+    process.loadEnvFile(envPath);
+  } catch {
+    // Abaikan jika gagal memuat .env
+  }
+}
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_PIN = process.env.ADMIN_PIN || "buroq2025";
-const TOKEN_SECRET =
-  process.env.ADMIN_TOKEN_SECRET ||
-  crypto.randomBytes(32).toString("hex");
 
+const ADMIN_PIN = String(process.env.ADMIN_PIN || "buroq2025").trim();
+const ADMIN_TOKEN_SECRET = String(
+  process.env.ADMIN_TOKEN_SECRET || "buroq-secret-change-this-in-production"
+);
+
+const SUPABASE_URL = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const SUPABASE_SERVICE_ROLE_KEY = String(
+  process.env.SUPABASE_SERVICE_ROLE_KEY || ""
+).trim();
+const SUPABASE_BUCKET = String(process.env.SUPABASE_BUCKET || "buroq-photos").trim();
+const USE_SUPABASE = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+
+const PUBLIC_DIR = path.join(__dirname, "public");
 const DATA_DIR = path.join(__dirname, "data");
 const UPLOADS_DIR = path.join(__dirname, "uploads");
-const PUBLIC_DIR = path.join(__dirname, "public");
-const DB_FILE = path.join(DATA_DIR, "docs.json");
+const DOCS_FILE = path.join(DATA_DIR, "docs.json");
 
 const ALLOWED_CATEGORIES = new Set([
   "Pendidikan & Literasi",
@@ -24,153 +41,311 @@ const ALLOWED_CATEGORIES = new Set([
   "Sosial & Syiar Umat"
 ]);
 
-const DEFAULT_DOCS = [];
+const MIME_TO_EXT = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+  "image/gif": ".gif"
+};
 
-fs.mkdirSync(DATA_DIR, { recursive: true });
-fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-fs.mkdirSync(PUBLIC_DIR, { recursive: true });
-
-if (!fs.existsSync(DB_FILE)) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(DEFAULT_DOCS, null, 2), "utf8");
-}
-
-function readDocs() {
-  try {
-    const raw = fs.readFileSync(DB_FILE, "utf8");
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [...DEFAULT_DOCS];
-  } catch {
-    return [...DEFAULT_DOCS];
+if (!USE_SUPABASE) {
+  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+  if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  if (!fs.existsSync(DOCS_FILE)) {
+    fs.writeFileSync(DOCS_FILE, JSON.stringify([], null, 2), "utf8");
   }
 }
 
-function writeDocs(docs) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(docs, null, 2), "utf8");
+function normalizeDocRow(row = {}) {
+  return {
+    id: String(row.id || ""),
+    title: String(row.title || ""),
+    category: String(row.category || ""),
+    date: String(row.date || ""),
+    location: String(row.location || ""),
+    image: String(row.image_url ?? row.image ?? ""),
+    summary: String(row.summary || "")
+  };
 }
 
-function deleteUploadFileByUrl(imageUrl) {
-  if (!imageUrl || !imageUrl.startsWith("/uploads/")) return;
+function readLocalDocs() {
+  try {
+    const raw = fs.readFileSync(DOCS_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.map(normalizeDocRow) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeLocalDocs(docs) {
+  fs.writeFileSync(DOCS_FILE, JSON.stringify(docs, null, 2), "utf8");
+}
+
+function deleteLocalUploadByUrl(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== "string") return;
+  if (!imageUrl.startsWith("/uploads/")) return;
   const filename = path.basename(imageUrl);
   const fullPath = path.join(UPLOADS_DIR, filename);
-  if (fs.existsSync(fullPath)) {
-    fs.unlinkSync(fullPath);
+  if (fullPath.startsWith(UPLOADS_DIR) && fs.existsSync(fullPath)) {
+    try {
+      fs.unlinkSync(fullPath);
+    } catch {
+      // Abaikan jika gagal menghapus file lokal
+    }
   }
 }
 
-function signAdminToken() {
-  const payload = Buffer.from(
-    JSON.stringify({ role: "admin", exp: Date.now() + 24 * 60 * 60 * 1000 })
-  ).toString("base64url");
-  const sig = crypto
-    .createHmac("sha256", TOKEN_SECRET)
-    .update(payload)
+function supabaseHeaders(extra = {}) {
+  return {
+    apikey: SUPABASE_SERVICE_ROLE_KEY,
+    Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
+    ...extra
+  };
+}
+
+function extractStoragePathFromPublicUrl(imageUrl) {
+  if (!imageUrl || !SUPABASE_URL) return null;
+  const marker = `/storage/v1/object/public/${SUPABASE_BUCKET}/`;
+  const idx = imageUrl.indexOf(marker);
+  if (idx === -1) return null;
+  return decodeURIComponent(imageUrl.slice(idx + marker.length));
+}
+
+async function uploadPhotoToSupabase(file) {
+  const ext = MIME_TO_EXT[file.mimetype] || ".jpg";
+  const objectName = `docs/${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+  const uploadUrl = `${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${encodeURI(
+    objectName
+  )}`;
+
+  const res = await fetch(uploadUrl, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": file.mimetype || "application/octet-stream",
+      "x-upsert": "true"
+    }),
+    body: file.buffer
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal mengunggah foto ke Supabase Storage: ${errText}`);
+  }
+
+  return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKET}/${encodeURI(
+    objectName
+  )}`;
+}
+
+async function deletePhotoFromSupabase(imageUrl) {
+  const objectPath = extractStoragePathFromPublicUrl(imageUrl);
+  if (!objectPath) return;
+
+  const delUrl = `${SUPABASE_URL}/storage/v1/object/${SUPABASE_BUCKET}/${encodeURI(
+    objectPath
+  )}`;
+  try {
+    await fetch(delUrl, {
+      method: "DELETE",
+      headers: supabaseHeaders()
+    });
+  } catch {
+    // Abaikan jika file storage tidak ditemukan
+  }
+}
+
+async function readSupabaseDocs() {
+  const url = `${SUPABASE_URL}/rest/v1/docs?select=*&order=created_at.desc`;
+  const res = await fetch(url, {
+    headers: supabaseHeaders()
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal membaca data dari Supabase: ${errText}`);
+  }
+  const rows = await res.json();
+  return Array.isArray(rows) ? rows.map(normalizeDocRow) : [];
+}
+
+async function insertSupabaseDoc(doc) {
+  const url = `${SUPABASE_URL}/rest/v1/docs`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    }),
+    body: JSON.stringify({
+      id: doc.id,
+      title: doc.title,
+      category: doc.category,
+      date: doc.date,
+      location: doc.location,
+      image_url: doc.image,
+      summary: doc.summary
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal menyimpan dokumentasi ke Supabase: ${errText}`);
+  }
+}
+
+async function updateSupabaseDoc(id, doc) {
+  const url = `${SUPABASE_URL}/rest/v1/docs?id=eq.${encodeURIComponent(id)}`;
+  const res = await fetch(url, {
+    method: "PATCH",
+    headers: supabaseHeaders({
+      "Content-Type": "application/json",
+      Prefer: "return=representation"
+    }),
+    body: JSON.stringify({
+      title: doc.title,
+      category: doc.category,
+      date: doc.date,
+      location: doc.location,
+      image_url: doc.image,
+      summary: doc.summary
+    })
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal memperbarui dokumentasi di Supabase: ${errText}`);
+  }
+}
+
+async function deleteSupabaseDocById(id) {
+  const url = `${SUPABASE_URL}/rest/v1/docs?id=eq.${encodeURIComponent(id)}`;
+  const res = await fetch(url, {
+    method: "DELETE",
+    headers: supabaseHeaders()
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal menghapus dokumentasi di Supabase: ${errText}`);
+  }
+}
+
+async function clearSupabaseDocs() {
+  const url = `${SUPABASE_URL}/rest/v1/docs?id=not.is.null`;
+  const res = await fetch(url, {
+    method: "DELETE",
+    headers: supabaseHeaders()
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gagal mengosongkan data di Supabase: ${errText}`);
+  }
+}
+
+async function getAllDocs() {
+  if (USE_SUPABASE) return readSupabaseDocs();
+  return readLocalDocs();
+}
+
+const storage = USE_SUPABASE
+  ? multer.memoryStorage()
+  : multer.diskStorage({
+      destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
+      filename: (_req, file, cb) => {
+        const ext = MIME_TO_EXT[file.mimetype] || ".jpg";
+        const unique = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext}`;
+        cb(null, unique);
+      }
+    });
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!MIME_TO_EXT[file.mimetype]) {
+      return cb(new Error("Format foto tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF."));
+    }
+    cb(null, true);
+  }
+});
+
+function createAdminToken() {
+  const payload = {
+    role: "admin",
+    exp: Date.now() + 1000 * 60 * 60 * 12
+  };
+  const encodedPayload = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const signature = crypto
+    .createHmac("sha256", ADMIN_TOKEN_SECRET)
+    .update(encodedPayload)
     .digest("base64url");
-  return `${payload}.${sig}`;
+  return `${encodedPayload}.${signature}`;
 }
 
 function verifyAdminToken(token) {
   if (!token || typeof token !== "string") return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
-  const [payload, sig] = parts;
+  const [encodedPayload, signature] = parts;
+
   const expectedSig = crypto
-    .createHmac("sha256", TOKEN_SECRET)
-    .update(payload)
+    .createHmac("sha256", ADMIN_TOKEN_SECRET)
+    .update(encodedPayload)
     .digest("base64url");
 
-  const sigBuf = Buffer.from(sig);
+  const sigBuf = Buffer.from(signature);
   const expBuf = Buffer.from(expectedSig);
   if (sigBuf.length !== expBuf.length) return false;
   if (!crypto.timingSafeEqual(sigBuf, expBuf)) return false;
 
   try {
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return (
-      decoded.role === "admin" &&
-      typeof decoded.exp === "number" &&
-      decoded.exp > Date.now()
-    );
+    const payload = JSON.parse(Buffer.from(encodedPayload, "base64url").toString("utf8"));
+    return payload.role === "admin" && typeof payload.exp === "number" && payload.exp > Date.now();
   } catch {
     return false;
   }
 }
 
 function requireAdmin(req, res, next) {
-  const authHeader = req.headers.authorization || "";
+  const authHeader = String(req.headers.authorization || "");
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
   if (!verifyAdminToken(token)) {
-    return res.status(401).json({ message: "Akses ditolak. Silakan login admin terlebih dahulu." });
+    return res.status(401).json({ message: "Sesi admin tidak valid atau sudah berakhir." });
   }
   return next();
 }
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
-  filename: (_req, file, cb) => {
-    const extMap = {
-      "image/jpeg": ".jpg",
-      "image/png": ".png",
-      "image/webp": ".webp",
-      "image/gif": ".gif"
-    };
-    const ext =
-      extMap[file.mimetype] ||
-      path.extname(file.originalname).toLowerCase() ||
-      ".jpg";
-    const uniqueName = `buroq-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
-    cb(null, uniqueName);
-  }
-});
-
-const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
-      cb(null, true);
-    } else {
-      cb(new Error("Hanya file gambar (JPG, PNG, WebP, GIF) yang diperbolehkan."));
-    }
-  }
-});
-
-app.use(cors());
 app.use(express.json());
-app.use("/uploads", express.static(UPLOADS_DIR));
 app.use(express.static(PUBLIC_DIR));
+if (!USE_SUPABASE) {
+  app.use("/uploads", express.static(UPLOADS_DIR));
+}
 
-// Halaman khusus Admin (/admin)
 app.get("/admin", (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "admin.html"));
 });
 
-// Auth Admin
 app.post("/api/admin/login", (req, res) => {
   const pin = String(req.body?.pin || "").trim();
   if (!pin || pin !== ADMIN_PIN) {
     return res.status(401).json({ message: "PIN Admin salah." });
   }
-  const token = signAdminToken();
-  return res.json({ token, expiresInHours: 24 });
+  const token = createAdminToken();
+  return res.json({ token, expiresInHours: 12 });
 });
 
 app.get("/api/admin/verify", requireAdmin, (_req, res) => {
   return res.json({ authenticated: true });
 });
 
-// Publik: Ambil daftar dokumentasi
-app.get("/api/docs", (req, res) => {
-  const category = String(req.query.category || "Semua").trim();
-  const docs = readDocs();
-  if (!category || category === "Semua") {
+app.get("/api/docs", async (_req, res) => {
+  try {
+    const docs = await getAllDocs();
     return res.json(docs);
+  } catch (err) {
+    return res.status(500).json({ message: err.message || "Gagal memuat dokumentasi." });
   }
-  return res.json(docs.filter((item) => item.category === category));
 });
 
-// Admin: Tambah dokumentasi baru + upload foto (tanpa PJ)
 app.post("/api/docs", requireAdmin, (req, res) => {
-  upload.single("photo")(req, res, (err) => {
+  upload.single("photo")(req, res, async (err) => {
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({ message: "Ukuran foto maksimal 5 MB." });
     }
@@ -185,36 +360,51 @@ app.post("/api/docs", requireAdmin, (req, res) => {
     const summary = String(req.body?.summary || "").trim();
 
     if (!title || !category || !date || !location || !summary) {
-      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      if (!USE_SUPABASE && req.file) deleteLocalUploadByUrl(`/uploads/${req.file.filename}`);
       return res.status(400).json({ message: "Harap lengkapi seluruh kolom wajib (*)." });
     }
 
     if (!ALLOWED_CATEGORIES.has(category)) {
-      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      if (!USE_SUPABASE && req.file) deleteLocalUploadByUrl(`/uploads/${req.file.filename}`);
       return res.status(400).json({ message: "Kategori pilar program tidak valid." });
     }
 
-    const newDoc = {
-      id: `doc-${Date.now()}`,
-      title,
-      category,
-      date,
-      location,
-      image: req.file ? `/uploads/${req.file.filename}` : "",
-      summary
-    };
+    try {
+      let imageUrl = "";
+      if (req.file) {
+        imageUrl = USE_SUPABASE
+          ? await uploadPhotoToSupabase(req.file)
+          : `/uploads/${req.file.filename}`;
+      }
 
-    const docs = readDocs();
-    const updated = [newDoc, ...docs];
-    writeDocs(updated);
+      const newDoc = {
+        id: `doc-${Date.now()}-${crypto.randomBytes(3).toString("hex")}`,
+        title,
+        category,
+        date,
+        location,
+        image: imageUrl,
+        summary
+      };
 
-    return res.status(201).json({ data: newDoc, docs: updated });
+      if (USE_SUPABASE) {
+        await insertSupabaseDoc(newDoc);
+      } else {
+        const docs = readLocalDocs();
+        docs.unshift(newDoc);
+        writeLocalDocs(docs);
+      }
+
+      const updatedDocs = await getAllDocs();
+      return res.status(201).json({ message: "Dokumentasi tersimpan.", data: newDoc, docs: updatedDocs });
+    } catch (saveErr) {
+      return res.status(500).json({ message: saveErr.message || "Gagal menyimpan dokumentasi." });
+    }
   });
 });
 
-// Admin: Edit dokumentasi & ganti/hapus foto yang sudah terlanjur di-upload
 app.put("/api/docs/:id", requireAdmin, (req, res) => {
-  upload.single("photo")(req, res, (err) => {
+  upload.single("photo")(req, res, async (err) => {
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
       return res.status(400).json({ message: "Ukuran foto maksimal 5 MB." });
     }
@@ -223,14 +413,6 @@ app.put("/api/docs/:id", requireAdmin, (req, res) => {
     }
 
     const docId = String(req.params.id || "").trim();
-    const docs = readDocs();
-    const index = docs.findIndex((d) => d.id === docId);
-
-    if (index === -1) {
-      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
-      return res.status(404).json({ message: "Catatan dokumentasi tidak ditemukan." });
-    }
-
     const title = String(req.body?.title || "").trim();
     const category = String(req.body?.category || "").trim();
     const date = String(req.body?.date || "").trim();
@@ -239,76 +421,114 @@ app.put("/api/docs/:id", requireAdmin, (req, res) => {
     const removeExistingPhoto = String(req.body?.removePhoto || "") === "true";
 
     if (!title || !category || !date || !location || !summary) {
-      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      if (!USE_SUPABASE && req.file) deleteLocalUploadByUrl(`/uploads/${req.file.filename}`);
       return res.status(400).json({ message: "Harap lengkapi seluruh kolom wajib (*)." });
     }
 
     if (!ALLOWED_CATEGORIES.has(category)) {
-      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      if (!USE_SUPABASE && req.file) deleteLocalUploadByUrl(`/uploads/${req.file.filename}`);
       return res.status(400).json({ message: "Kategori pilar program tidak valid." });
     }
 
-    const existing = docs[index];
-    let updatedImage = existing.image || "";
+    try {
+      const docs = await getAllDocs();
+      const index = docs.findIndex((d) => d.id === docId);
+      if (index === -1) {
+        if (!USE_SUPABASE && req.file) deleteLocalUploadByUrl(`/uploads/${req.file.filename}`);
+        return res.status(404).json({ message: "Catatan dokumentasi tidak ditemukan." });
+      }
 
-    if (req.file) {
-      // Hapus foto lama jika diganti foto baru
-      deleteUploadFileByUrl(existing.image);
-      updatedImage = `/uploads/${req.file.filename}`;
-    } else if (removeExistingPhoto) {
-      // Hapus foto lama jika admin menekan tombol hapus foto saat edit
-      deleteUploadFileByUrl(existing.image);
-      updatedImage = "";
+      const existing = docs[index];
+      let updatedImage = existing.image || "";
+
+      if (req.file) {
+        if (USE_SUPABASE) {
+          await deletePhotoFromSupabase(existing.image);
+          updatedImage = await uploadPhotoToSupabase(req.file);
+        } else {
+          deleteLocalUploadByUrl(existing.image);
+          updatedImage = `/uploads/${req.file.filename}`;
+        }
+      } else if (removeExistingPhoto) {
+        if (USE_SUPABASE) {
+          await deletePhotoFromSupabase(existing.image);
+        } else {
+          deleteLocalUploadByUrl(existing.image);
+        }
+        updatedImage = "";
+      }
+
+      const updatedDoc = {
+        ...existing,
+        title,
+        category,
+        date,
+        location,
+        image: updatedImage,
+        summary
+      };
+
+      if (USE_SUPABASE) {
+        await updateSupabaseDoc(docId, updatedDoc);
+      } else {
+        docs[index] = updatedDoc;
+        writeLocalDocs(docs);
+      }
+
+      const updatedDocs = await getAllDocs();
+      return res.json({ message: "Perubahan berhasil disimpan.", data: updatedDoc, docs: updatedDocs });
+    } catch (updErr) {
+      return res.status(500).json({ message: updErr.message || "Gagal memperbarui dokumentasi." });
     }
-
-    const updatedDoc = {
-      ...existing,
-      title,
-      category,
-      date,
-      location,
-      image: updatedImage,
-      summary
-    };
-
-    docs[index] = updatedDoc;
-    writeDocs(docs);
-
-    return res.json({ message: "Perubahan berhasil disimpan.", data: updatedDoc, docs });
   });
 });
 
-// Admin: Hapus dokumentasi & file fotonya
-app.delete("/api/docs/:id", requireAdmin, (req, res) => {
+app.delete("/api/docs/:id", requireAdmin, async (req, res) => {
   const docId = String(req.params.id || "").trim();
-  const docs = readDocs();
-  const target = docs.find((d) => d.id === docId);
+  try {
+    const docs = await getAllDocs();
+    const target = docs.find((d) => d.id === docId);
+    if (!target) {
+      return res.status(404).json({ message: "Catatan dokumentasi tidak ditemukan." });
+    }
 
-  if (!target) {
-    return res.status(404).json({ message: "Catatan dokumentasi tidak ditemukan." });
+    if (USE_SUPABASE) {
+      await deletePhotoFromSupabase(target.image);
+      await deleteSupabaseDocById(docId);
+    } else {
+      deleteLocalUploadByUrl(target.image);
+      const filtered = docs.filter((d) => d.id !== docId);
+      writeLocalDocs(filtered);
+    }
+
+    const updatedDocs = await getAllDocs();
+    return res.json({ message: "Dokumentasi dihapus.", docs: updatedDocs });
+  } catch (delErr) {
+    return res.status(500).json({ message: delErr.message || "Gagal menghapus dokumentasi." });
   }
-
-  deleteUploadFileByUrl(target.image);
-  const updated = docs.filter((d) => d.id !== docId);
-  writeDocs(updated);
-
-  return res.json({ message: "Catatan berhasil dihapus.", docs: updated });
 });
 
-// Admin: Reset ke data bawaan (kosong)
-app.post("/api/docs/reset", requireAdmin, (_req, res) => {
-  const currentDocs = readDocs();
-  currentDocs.forEach((item) => deleteUploadFileByUrl(item.image));
-  const freshDocs = [...DEFAULT_DOCS];
-  writeDocs(freshDocs);
-  return res.json({ message: "Data dikosongkan ke bawaan.", docs: freshDocs });
-});
-
-// Fallback ke index.html (aman untuk Express 4 & 5)
-app.use((_req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+app.post("/api/docs/reset", requireAdmin, async (_req, res) => {
+  try {
+    if (USE_SUPABASE) {
+      const docs = await readSupabaseDocs();
+      for (const item of docs) {
+        await deletePhotoFromSupabase(item.image);
+      }
+      await clearSupabaseDocs();
+    } else {
+      const docs = readLocalDocs();
+      for (const item of docs) {
+        deleteLocalUploadByUrl(item.image);
+      }
+      writeLocalDocs([]);
+    }
+    return res.json({ message: "Data dokumentasi dikosongkan.", docs: [] });
+  } catch (rstErr) {
+    return res.status(500).json({ message: rstErr.message || "Gagal mereset data." });
+  }
 });
 
 app.listen(PORT, () => {
-  console.log(`Server BUROQ berjalan di http://localhost:${PORT}`);
+  console.log(`Server BUROQ berjalan di http://localhost:${PORT} (Storage: ${USE_SUPABASE ? "Supabase" : "Lokal"})`);
 });
