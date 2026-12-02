@@ -10,7 +10,12 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Navigasi Utama -->
+  <div class="topbar" role="region" aria-label="Informasi singkat BUROQ">
+    <div class="container topbar-inner">
+      <span class="topbar-left">&#10022;  جمادى الآخرة ١٤٤٧ / ١٤٤٨ هـ</span>
+      <span class="topbar-right">TEAM BUROQ &bull; SIMOKERTO, SURABAYA</span>
+    </div>
+  </div>
   <header class="navbar" id="navbar">
     <div class="container nav-inner">
       <a href="#beranda" class="brand">
@@ -32,29 +37,15 @@
         <a href="#profil" class="nav-link">Profil</a>
         <a href="#pilar" class="nav-link">Pilar Program</a>
         <a href="#dokumentasi" class="nav-link">Dokumentasi</a>
-
-        <!-- Menu khusus Admin -->
-        <a href="#catatan" class="nav-link admin-only" hidden>+ Kelola Arsip</a>
-        <button type="button" class="nav-admin-btn" id="openAdminLoginBtn">Login Admin</button>
-        <button type="button" class="nav-logout-btn admin-only" id="adminLogoutBtn" hidden>Keluar Admin</button>
       </nav>
     </div>
   </header>
 
-  <!-- Banner Indikator Mode Admin -->
-  <div class="admin-bar admin-only" id="adminStatusBar" hidden>
-    <div class="container admin-bar-inner">
-      <span><strong>Mode Admin Aktif:</strong> Anda dapat mengunggah foto ke server, menambah, dan menghapus dokumentasi kegiatan.</span>
-      <a href="#catatan" class="admin-bar-link">Buka Panel Unggah &rarr;</a>
-    </div>
-  </div>
-
   <main>
-    <!-- Hero Section -->
     <section class="hero" id="beranda">
       <div class="container hero-grid">
         <div class="hero-content">
-          <span class="badge">Arsip Resmi Pengabdian Santri</span>
+          <span class="badge">&#10022; Arsip Resmi Pengabdian Santri</span>
           <h1>Menghidupkan Khidmah &amp; Jejak Karya Santri <span>BUROQ</span></h1>
           <p class="hero-desc">
             Portal profil dan dokumentasi kegiatan pengabdian santri di lingkungan pondok pesantren—merekam pembinaan adab, literasi kitab &amp; pendidikan, serta gotong royong lingkungan pondok.
@@ -66,7 +57,7 @@
 
           <div class="stats-row">
             <div class="stat-card">
-              <strong id="statTotalKegiatan">6</strong>
+              <strong id="statTotalKegiatan">0</strong>
               <span>Agenda Terdokumentasi</span>
             </div>
             <div class="stat-card">
@@ -93,7 +84,6 @@
       </div>
     </section>
 
-    <!-- Profil Singkat -->
     <section class="section" id="profil">
       <div class="container">
         <div class="section-header">
@@ -127,7 +117,6 @@
       </div>
     </section>
 
-    <!-- Tiga Pilar Program -->
     <section class="section section-alt" id="pilar">
       <div class="container">
         <div class="section-header">
@@ -158,7 +147,6 @@
       </div>
     </section>
 
-    <!-- Galeri & Dokumentasi Kegiatan -->
     <section class="section" id="dokumentasi">
       <div class="container">
         <div class="section-header">
@@ -179,74 +167,8 @@
         <div class="docs-grid" id="docsGrid"></div>
       </div>
     </section>
-
-    <!-- Panel Unggah Foto & Catatan Kegiatan (KHUSUS ADMIN) -->
-    <section class="section section-alt admin-only" id="catatan" hidden>
-      <div class="container form-layout">
-        <div class="form-intro">
-          <span class="eyebrow">Panel Khusus Admin</span>
-          <h2>Unggah Foto &amp; Catat Kegiatan</h2>
-          <p>
-            Hanya admin yang sudah login yang dapat menambahkan kegiatan baru, mengunggah foto ke server, atau menghapus catatan arsip.
-          </p>
-          <button type="button" class="btn btn-ghost" id="resetDocsBtn">
-            Reset ke Data Bawaan
-          </button>
-        </div>
-
-        <form class="doc-form" id="docForm" novalidate>
-          <div class="form-group">
-            <label for="docTitle">Judul Kegiatan *</label>
-            <input type="text" id="docTitle" placeholder="Contoh: Kerja Bakti Halaman Masjid" required />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="docCategory">Pilar Program *</label>
-              <select id="docCategory" required>
-                <option value="Pendidikan & Literasi">Pendidikan &amp; Literasi</option>
-                <option value="Lingkungan & Sarana">Lingkungan &amp; Sarana</option>
-                <option value="Sosial & Syiar Umat">Sosial &amp; Syiar Umat</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="docDate">Tanggal Pelaksanaan *</label>
-              <input type="date" id="docDate" required />
-            </div>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="docLocation">Lokasi *</label>
-              <input type="text" id="docLocation" placeholder="Contoh: Aula Utama Pondok" required />
-            </div>
-
-            
-         
-
-          <div class="form-group">
-            <label for="docPhoto">Foto Dokumentasi (Maks. 5 MB)</label>
-            <input type="file" id="docPhoto" accept="image/jpeg,image/png,image/webp,image/gif" />
-            <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
-              <img id="photoPreviewImg" alt="Pratinjau foto kegiatan" />
-              <button type="button" class="remove-photo-btn" id="removePhotoBtn">Hapus Foto</button>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="docSummary">Deskripsi &amp; Catatan Kegiatan *</label>
-            <textarea id="docSummary" rows="4" placeholder="Tuliskan ringkasan jalannya kegiatan, peserta, dan hasil yang dicapai..." required></textarea>
-          </div>
-
-          <button type="submit" class="btn btn-primary btn-full">Publikasikan Dokumentasi</button>
-          <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
-        </form>
-      </div>
-    </section>
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
@@ -258,12 +180,10 @@
       </div>
       <div class="footer-right">
         <p class="footer-copy">&copy; <span id="yearNow"></span> BUROQ Pengabdian Santri &bull; All rights reserved.</p>
-        <button type="button" class="footer-admin-link" id="footerAdminBtn">Akses Admin</button>
       </div>
     </div>
   </footer>
 
-  <!-- Modal Detail Dokumentasi -->
   <div class="modal-backdrop" id="detailModal" aria-hidden="true">
     <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Tutup jendela detail">&times;</button>
@@ -274,30 +194,8 @@
         <span id="modalDate"></span>
         <span>&bull;</span>
         <span id="modalLocation"></span>
-        <span>&bull;</span>
-        <span id="modalPic"></span>
       </div>
       <p class="modal-body" id="modalSummary"></p>
-    </div>
-  </div>
-
-  <!-- Modal Login Admin -->
-  <div class="modal-backdrop" id="adminLoginModal" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
-      <button class="modal-close" id="adminLoginClose" aria-label="Tutup jendela login">&times;</button>
-      <span class="modal-badge">Otorisasi Pengurus</span>
-      <h3 id="adminModalTitle">Masuk Sebagai Admin</h3>
-      <p class="admin-modal-desc">
-        Masukkan PIN Admin Team BUROQ untuk membuka akses unggah foto dan pengelolaan arsip di server.
-      </p>
-      <form id="adminLoginForm" novalidate>
-        <div class="form-group">
-          <label for="adminPinInput">PIN Admin</label>
-          <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin..." autocomplete="current-password" required />
-        </div>
-        <button type="submit" class="btn btn-primary btn-full">Masuk Mode Admin</button>
-        <p class="form-feedback" id="adminLoginError" role="alert"></p>
-      </form>
     </div>
   </div>
 

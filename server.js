@@ -8,7 +8,7 @@ const path = require("path");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const ADMIN_PIN = process.env.ADMIN_PIN || "katasandi123";
+const ADMIN_PIN = process.env.ADMIN_PIN || "buroq2025";
 const TOKEN_SECRET =
   process.env.ADMIN_TOKEN_SECRET ||
   crypto.randomBytes(32).toString("hex");
@@ -24,76 +24,8 @@ const ALLOWED_CATEGORIES = new Set([
   "Sosial & Syiar Umat"
 ]);
 
-const DEFAULT_DOCS = [
-  {
-    id: "doc-1",
-    title: "Pendampingan Muroja'ah & Hafalan Juz Amma",
-    category: "Pendidikan & Literasi",
-    date: "2026-11-18",
-    location: "Asrama Putra Blok B",
-    pic: "Divisi Pendidikan Santri",
-    image: "",
-    summary:
-      "Kegiatan pendampingan setoran hafalan dan pembenahan makhrajul huruf ba'da Maghrib hingga Isya. Santri pengabdi membimbing kelompok kecil secara bergilir serta mencatat progres harian tiap santri."
-  },
-  {
-    id: "doc-2",
-    title: "Apel Adab & Pembiasaan Shalat Berjamaah",
-    category: "Pendidikan & Literasi",
-    date: "2026-11-20",
-    location: "Masjid Utama Pondok",
-    pic: "Sie Pembinaan & Ketertiban",
-    image: "",
-    summary:
-      "Pengkondisian shaf jamaah, pembacaan wirid bersama, serta penyampaian nasihat singkat mengenai adab menuntut ilmu dan menjaga ketenangan lingkungan masjid."
-  },
-  {
-    id: "doc-3",
-    title: "Kerja Bakti Sanitasi & Penataan Taman Pondok",
-    category: "Lingkungan & Sarana",
-    date: "2026-11-22",
-    location: "Halaman & Saluran Air Pondok",
-    pic: "Divisi Kebersihan & Sarana",
-    image: "",
-    summary:
-      "Pembersihan saluran air menjelang musim hujan, pemangkasan tanaman liar, serta penataan area jemuran dan tempat wudhu agar tetap bersih dan sehat."
-  },
-  {
-    id: "doc-4",
-    title: "Bakti Sosial & Pembagian Paket Sembako Warga",
-    category: "Sosial & Syiar Umat",
-    date: "2026-11-24",
-    location: "Lingkungan Sekitar Pondok",
-    pic: "Tim Khidmah Masyarakat",
-    image: "",
-    summary:
-      "Penyaluran paket kebutuhan pokok kepada keluarga dhuafa dan lansia di sekitar pondok sebagai wujud silaturahmi serta kepedulian sosial santri BUROQ."
-  },
-  {
-    id: "doc-5",
-    title: "Kelas Bahasa Arab & Percakapan Harian",
-    category: "Pendidikan & Literasi",
-    date: "2026-11-26",
-    location: "Ruang Kelas 04",
-    pic: "Divisi Bahasa & Literasi",
-    image: "",
-    summary:
-      "Latihan muhadatsah tematik seputar aktivitas pondok, penambahan mufrodat baru, dan simulasi dialog singkat untuk meningkatkan kepercayaan diri berbahasa."
-  },
-  {
-    id: "doc-6",
-    title: "Piket Kebersihan Asrama & Audit Fasilitas",
-    category: "Lingkungan & Sarana",
-    date: "2026-11-29",
-    location: "Komplek Asrama Santri",
-    pic: "Koordinator Pengabdian",
-    image: "",
-    summary:
-      "Pemeriksaan rutin kebersihan kamar, penerangan, serta pendataan perlengkapan yang membutuhkan perbaikan ringan agar kenyamanan belajar santri terjaga."
-  }
-];
+const DEFAULT_DOCS = [];
 
-// Pastikan direktori & file data tersedia
 fs.mkdirSync(DATA_DIR, { recursive: true });
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 fs.mkdirSync(PUBLIC_DIR, { recursive: true });
@@ -125,7 +57,6 @@ function deleteUploadFileByUrl(imageUrl) {
   }
 }
 
-// Token admin berbasis HMAC (berlaku 24 jam)
 function signAdminToken() {
   const payload = Buffer.from(
     JSON.stringify({ role: "admin", exp: Date.now() + 24 * 60 * 60 * 1000 })
@@ -154,7 +85,11 @@ function verifyAdminToken(token) {
 
   try {
     const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    return decoded.role === "admin" && typeof decoded.exp === "number" && decoded.exp > Date.now();
+    return (
+      decoded.role === "admin" &&
+      typeof decoded.exp === "number" &&
+      decoded.exp > Date.now()
+    );
   } catch {
     return false;
   }
@@ -169,7 +104,6 @@ function requireAdmin(req, res, next) {
   return next();
 }
 
-// Konfigurasi Multer untuk upload foto aman
 const storage = multer.diskStorage({
   destination: (_req, _file, cb) => cb(null, UPLOADS_DIR),
   filename: (_req, file, cb) => {
@@ -179,7 +113,10 @@ const storage = multer.diskStorage({
       "image/webp": ".webp",
       "image/gif": ".gif"
     };
-    const ext = extMap[file.mimetype] || path.extname(file.originalname).toLowerCase() || ".jpg";
+    const ext =
+      extMap[file.mimetype] ||
+      path.extname(file.originalname).toLowerCase() ||
+      ".jpg";
     const uniqueName = `buroq-${Date.now()}-${crypto.randomBytes(4).toString("hex")}${ext}`;
     cb(null, uniqueName);
   }
@@ -187,7 +124,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 5 * 1024 * 1024 }, // Maksimal 5 MB
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (/^image\/(jpeg|png|webp|gif)$/.test(file.mimetype)) {
       cb(null, true);
@@ -201,6 +138,11 @@ app.use(cors());
 app.use(express.json());
 app.use("/uploads", express.static(UPLOADS_DIR));
 app.use(express.static(PUBLIC_DIR));
+
+// Halaman khusus Admin (/admin)
+app.get("/admin", (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "admin.html"));
+});
 
 // Auth Admin
 app.post("/api/admin/login", (req, res) => {
@@ -226,7 +168,7 @@ app.get("/api/docs", (req, res) => {
   return res.json(docs.filter((item) => item.category === category));
 });
 
-// Admin: Tambah dokumentasi baru + upload foto
+// Admin: Tambah dokumentasi baru + upload foto (tanpa PJ)
 app.post("/api/docs", requireAdmin, (req, res) => {
   upload.single("photo")(req, res, (err) => {
     if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
@@ -258,7 +200,6 @@ app.post("/api/docs", requireAdmin, (req, res) => {
       category,
       date,
       location,
-      pic,
       image: req.file ? `/uploads/${req.file.filename}` : "",
       summary
     };
@@ -268,6 +209,72 @@ app.post("/api/docs", requireAdmin, (req, res) => {
     writeDocs(updated);
 
     return res.status(201).json({ data: newDoc, docs: updated });
+  });
+});
+
+// Admin: Edit dokumentasi & ganti/hapus foto yang sudah terlanjur di-upload
+app.put("/api/docs/:id", requireAdmin, (req, res) => {
+  upload.single("photo")(req, res, (err) => {
+    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+      return res.status(400).json({ message: "Ukuran foto maksimal 5 MB." });
+    }
+    if (err) {
+      return res.status(400).json({ message: err.message || "Gagal mengunggah foto." });
+    }
+
+    const docId = String(req.params.id || "").trim();
+    const docs = readDocs();
+    const index = docs.findIndex((d) => d.id === docId);
+
+    if (index === -1) {
+      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      return res.status(404).json({ message: "Catatan dokumentasi tidak ditemukan." });
+    }
+
+    const title = String(req.body?.title || "").trim();
+    const category = String(req.body?.category || "").trim();
+    const date = String(req.body?.date || "").trim();
+    const location = String(req.body?.location || "").trim();
+    const summary = String(req.body?.summary || "").trim();
+    const removeExistingPhoto = String(req.body?.removePhoto || "") === "true";
+
+    if (!title || !category || !date || !location || !summary) {
+      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      return res.status(400).json({ message: "Harap lengkapi seluruh kolom wajib (*)." });
+    }
+
+    if (!ALLOWED_CATEGORIES.has(category)) {
+      if (req.file) deleteUploadFileByUrl(`/uploads/${req.file.filename}`);
+      return res.status(400).json({ message: "Kategori pilar program tidak valid." });
+    }
+
+    const existing = docs[index];
+    let updatedImage = existing.image || "";
+
+    if (req.file) {
+      // Hapus foto lama jika diganti foto baru
+      deleteUploadFileByUrl(existing.image);
+      updatedImage = `/uploads/${req.file.filename}`;
+    } else if (removeExistingPhoto) {
+      // Hapus foto lama jika admin menekan tombol hapus foto saat edit
+      deleteUploadFileByUrl(existing.image);
+      updatedImage = "";
+    }
+
+    const updatedDoc = {
+      ...existing,
+      title,
+      category,
+      date,
+      location,
+      image: updatedImage,
+      summary
+    };
+
+    docs[index] = updatedDoc;
+    writeDocs(docs);
+
+    return res.json({ message: "Perubahan berhasil disimpan.", data: updatedDoc, docs });
   });
 });
 
@@ -288,17 +295,17 @@ app.delete("/api/docs/:id", requireAdmin, (req, res) => {
   return res.json({ message: "Catatan berhasil dihapus.", docs: updated });
 });
 
-// Admin: Reset ke data bawaan
+// Admin: Reset ke data bawaan (kosong)
 app.post("/api/docs/reset", requireAdmin, (_req, res) => {
   const currentDocs = readDocs();
   currentDocs.forEach((item) => deleteUploadFileByUrl(item.image));
   const freshDocs = [...DEFAULT_DOCS];
   writeDocs(freshDocs);
-  return res.json({ message: "Data dikembalikan ke bawaan.", docs: freshDocs });
+  return res.json({ message: "Data dikosongkan ke bawaan.", docs: freshDocs });
 });
 
-// Fallback ke index.html untuk frontend
-app.get((_req, res) => {
+// Fallback ke index.html (aman untuk Express 4 & 5)
+app.use((_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
 
