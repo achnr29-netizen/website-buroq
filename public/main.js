@@ -1,42 +1,8 @@
-const API_BASE = "";
-
 const { url, publishableKey } = window.BUROQ_SUPABASE || {};
 const sb = window.supabase.createClient(url, publishableKey);
 
 let docsData = [];
 let activeCategory = "Semua";
-
-function normalizeDoc(row = {}) {
-  return {
-    id: String(row.id || ""),
-    title: String(row.title || ""),
-    category: String(row.category || ""),
-    date: String(row.date || ""),
-    location: String(row.location || ""),
-    image: String(row.image_url || ""),
-    summary: String(row.summary || "")
-  };
-}
-
-async function fetchPublicDocs() {
-  const { data, error } = await sb
-    .from("docs")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Gagal memuat dokumentasi:", error.message);
-    docsData = [];
-  } else {
-    docsData = Array.isArray(data) ? data.map(normalizeDoc) : [];
-  }
-
-  renderDocs();
-  updateStats();
-}
-
-// Panggil fetchPublicDocs() saat halaman siap
-fetchPublicDocs();
 
 const docsGrid = document.getElementById("docsGrid");
 const filterBar = document.getElementById("filterBar");
@@ -53,6 +19,18 @@ const modalTitle = document.getElementById("modalTitle");
 const modalDate = document.getElementById("modalDate");
 const modalLocation = document.getElementById("modalLocation");
 const modalSummary = document.getElementById("modalSummary");
+
+function normalizeDoc(row = {}) {
+  return {
+    id: String(row.id || ""),
+    title: String(row.title || ""),
+    category: String(row.category || ""),
+    date: String(row.date || ""),
+    location: String(row.location || ""),
+    image: String(row.image_url || ""),
+    summary: String(row.summary || "")
+  };
+}
 
 function formatTanggalID(dateStr) {
   if (!dateStr) return "-";
@@ -82,21 +60,32 @@ function updateStats() {
   }
 }
 
-async function fetchDocs() {
-  try {
-    const res = await fetch(`${API_BASE}/api/docs`);
-    if (!res.ok) throw new Error("Gagal memuat data");
-    const list = await res.json();
-    docsData = Array.isArray(list) ? list : [];
+async function fetchPublicDocs() {
+  const { data, error } = await sb
+    .from("docs")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error("Gagal memuat dokumentasi:", error.message);
+    docsData = [];
     renderDocs();
-  } catch {
-    docsGrid.innerHTML =
-      '<p style="color:#b91c1c;grid-column:1/-1;">Gagal terhubung ke server backend.</p>';
+    updateStats();
+    if (docsGrid) {
+      docsGrid.innerHTML =
+        '<p style="color:#b91c1c;grid-column:1/-1;">Gagal memuat data dokumentasi dari database.</p>';
+    }
+    return;
   }
+
+  docsData = Array.isArray(data) ? data.map(normalizeDoc) : [];
+  renderDocs();
+  updateStats();
 }
 
 function renderDocs() {
   updateStats();
+  if (!docsGrid) return;
 
   const filtered =
     activeCategory === "Semua"
@@ -168,47 +157,55 @@ function closeModal() {
   detailModal.setAttribute("aria-hidden", "true");
 }
 
-filterBar.addEventListener("click", (e) => {
-  const btn = e.target.closest(".filter-btn");
-  if (!btn) return;
+if (filterBar) {
+  filterBar.addEventListener("click", (e) => {
+    const btn = e.target.closest(".filter-btn");
+    if (!btn) return;
 
-  activeCategory = btn.dataset.category || "Semua";
-  filterBar.querySelectorAll(".filter-btn").forEach((b) => {
-    b.classList.toggle("active", b === btn);
+    activeCategory = btn.dataset.category || "Semua";
+    filterBar.querySelectorAll(".filter-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+    });
+    renderDocs();
   });
-  renderDocs();
-});
+}
 
-docsGrid.addEventListener("click", (e) => {
-  const openBtn = e.target.closest(".doc-open-btn");
-  if (openBtn) openModal(openBtn.dataset.id);
-});
+if (docsGrid) {
+  docsGrid.addEventListener("click", (e) => {
+    const openBtn = e.target.closest(".doc-open-btn");
+    if (openBtn) openModal(openBtn.dataset.id);
+  });
+}
 
-modalClose.addEventListener("click", closeModal);
-detailModal.addEventListener("click", (e) => {
-  if (e.target === detailModal) closeModal();
-});
+if (modalClose) modalClose.addEventListener("click", closeModal);
+if (detailModal) {
+  detailModal.addEventListener("click", (e) => {
+    if (e.target === detailModal) closeModal();
+  });
+}
 
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && detailModal.classList.contains("open")) {
+  if (e.key === "Escape" && detailModal && detailModal.classList.contains("open")) {
     closeModal();
   }
 });
 
-navToggle.addEventListener("click", () => {
-  const isOpen = navMenu.classList.toggle("open");
-  navToggle.setAttribute("aria-expanded", String(isOpen));
-});
-
-navMenu.querySelectorAll("a").forEach((item) => {
-  item.addEventListener("click", () => {
-    navMenu.classList.remove("open");
-    navToggle.setAttribute("aria-expanded", "false");
+if (navToggle && navMenu) {
+  navToggle.addEventListener("click", () => {
+    const isOpen = navMenu.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", String(isOpen));
   });
-});
+
+  navMenu.querySelectorAll("a").forEach((item) => {
+    item.addEventListener("click", () => {
+      navMenu.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
 
 if (yearNow) {
   yearNow.textContent = String(new Date().getFullYear());
 }
 
-fetchDocs();
+fetchPublicDocs();

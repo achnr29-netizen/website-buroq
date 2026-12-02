@@ -936,3 +936,11 @@ textarea {
   flex-direction: column;
   gap: 10px;
 }
+.brand {
+  outline: none;
+}
+
+.brand:focus,
+.brand:focus-visible {
+  outline: none;
+}

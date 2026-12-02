@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:," />
 </head>
 <body>
   <div class="topbar" role="region" aria-label="Informasi singkat BUROQ">
@@ -19,7 +20,7 @@
 
   <header class="navbar">
     <div class="container nav-inner">
-      <a href="/" class="brand">
+      <a href="index.html" class="brand">
         <img src="assets/logo-buroq.png" alt="Logo BUROQ" class="brand-logo" onerror="this.onerror=null;this.src='assets/logo-buroq.svg';" />
         <div class="brand-text">
           <span class="brand-name">TEAM BUROQ</span>
@@ -28,7 +29,7 @@
       </a>
 
       <nav class="nav-menu">
-        <a href="/" class="nav-link">&larr; Kembali ke Beranda</a>
+        <a href="index.html" class="nav-link">&larr; Kembali ke Beranda</a>
         <button type="button" class="nav-logout-btn" id="adminLogoutBtn" hidden>Keluar Admin</button>
       </nav>
     </div>
@@ -40,12 +41,16 @@
         <span class="modal-badge">Otorisasi Pengurus</span>
         <h2>Masuk Sebagai Admin</h2>
         <p class="admin-modal-desc">
-          Masukkan PIN Admin Team BUROQ untuk membuka halaman unggah foto dan pengelolaan arsip.
+          Masuk menggunakan akun Email &amp; Password Admin Supabase untuk mengelola dokumentasi dan foto.
         </p>
         <form id="adminLoginForm" novalidate>
           <div class="form-group">
-            <label for="adminPinInput">PIN Admin</label>
-            <input type="password" id="adminPinInput" placeholder="Masukkan PIN Admin..." autocomplete="current-password" required />
+            <label for="adminEmailInput">Email Admin</label>
+            <input type="email" id="adminEmailInput" placeholder="admin@buroq.org" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="adminPasswordInput">Password Admin</label>
+            <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin..." autocomplete="current-password" required />
           </div>
           <button type="submit" class="btn btn-primary btn-full">Masuk Mode Admin</button>
           <p class="form-feedback" id="adminLoginError" role="alert"></p>
@@ -58,9 +63,9 @@
             <span class="eyebrow" id="formModeBadge">Panel Khusus Admin</span>
             <h2 id="formModeHeading">Unggah Foto &amp; Catat Kegiatan</h2>
             <p id="formModeDesc">
-              Tambahkan kegiatan baru, unggah foto ke server, atau klik tombol <strong>Edit</strong> pada arsip di bawah untuk mengganti foto maupun isi catatan.
+              Tambahkan kegiatan baru, unggah foto ke Supabase Storage, atau klik tombol <strong>Edit</strong> pada arsip di bawah untuk mengganti foto maupun isi catatan.
             </p>
-            <button type="button" class="btn btn-ghost" id="resetDocsBtn">Reset ke Data Bawaan</button>
+            <button type="button" class="btn btn-ghost" id="resetDocsBtn">Kosongkan Semua Arsip</button>
           </div>
 
           <form class="doc-form" id="docForm" novalidate>
@@ -119,22 +124,9 @@
       </section>
     </div>
   </main>
-  <form id="adminLoginForm" novalidate>
-  <div class="form-group">
-    <label for="adminEmailInput">Email Admin</label>
-    <input type="email" id="adminEmailInput" placeholder="admin@buroq.org" autocomplete="username" required />
-  </div>
-  <div class="form-group">
-    <label for="adminPasswordInput">Password Admin</label>
-    <input type="password" id="adminPasswordInput" placeholder="Masukkan password admin..." autocomplete="current-password" required />
-  </div>
-  <button type="submit" class="btn btn-primary btn-full">Masuk Mode Admin</button>
-  <p class="form-feedback" id="adminLoginError" role="alert"></p>
-</form>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>
