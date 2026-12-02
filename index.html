@@ -32,10 +32,20 @@
         <a href="#profil" class="nav-link">Profil</a>
         <a href="#pilar" class="nav-link">Pilar Program</a>
         <a href="#dokumentasi" class="nav-link">Dokumentasi</a>
-        <a href="#catatan" class="nav-link nav-cta">+ Catatan Sesi</a>
+        
+     <!--menu khusus Admin (muncul hanya saat login)-->
+        <a href="#catatan" class="nav-link admin-only" hidden>+ Kelola Arsip</a>
+        <button type="button" class="nav-admin-btn" id="openAdminLoginBtn">Login Admin</button>
+        <button type="button" class="nav-logout-btn admin-only" id="adminLogoutBtn" hidden> Keluar Admin</button>
       </nav>
     </div>
   </header>
+
+  <!--Banner Indikator Mode Admin-->
+  <div class="admin-bar Admin-only" id="adminStatusBar" hidden>
+    <div class="container admin-bar-inner">
+      <span><strong>Mode Admin Aktif:</strong> Anda apa mengunggah foto,menambah dan menhapus dokumentasi kegiatan.</span>
+      <a href="#catatan" class="admin-bar-link"> Buka Panel Unggah &rarr;</a>
 
   <main>
     <!-- Hero Section -->
@@ -115,7 +125,7 @@
       </div>
     </section>
 
-    <!-- Empat Pilar Program -->
+    <!-- Tiga Pilar Program -->
     <section class="section section-alt" id="pilar">
       <div class="container">
         <div class="section-header">
@@ -168,6 +178,71 @@
       </div>
     </section>
 
+    <!--Panel Unggah Foto & Catatan Kegiatan (KHUSUS ADMIN)-->
+    <section class="section section-alt admin-only" id="catatan" hidden>
+      <div class="container form-layout">
+        <div class="form-intro">
+          <span class="eyebrow">Panel Khusus Admin</span>
+          <h2>Unggah Foto & Catatan Kegiatan</h2>
+          <p>
+            Hanya admin terautentikasi yang dapat menambahkan kegiatan baru, mengunggah foto dokmentasi, atau menghapus arsip lama.
+          </p>
+          <div class="admin-panel-actions">
+            <button type="button" class="btn btn-ghost" id="resetDocsBtn">Reset ke Data Bawaan</button>
+            </div>
+            </div>
+
+            <form class="doc-form" id="docForm" novalidate>
+              <div class="form-group">
+                <label for="docTitle">Judul Kegiatan ⁕</label>
+                <input type="text" id="docTitle" placeholder="Masukkan judul kegiatan" required />
+                </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="docCategory">Pilar Program ⁕</label>
+                  <select id="docCategory" required>
+                    <option value="">Pendidikan & Literasi">Pendidikan &amp; Literasi</option>
+                    <option value="Lingkungan & Sarana">Lingkungan &amp; Sarana</option>
+                    <option value="Sosial & Syiar Umat">Sosial &amp; Syiar Umat</option>
+                    </select>
+                    </div>
+
+                <div class="form-group">
+                  <label for="docDate">Tanggal Kegiatan ⁕</label>
+                  <input type="date" id="docDate" required />
+                  </div>
+                  </div>
+
+              <div class="form-row">
+                  <div class="form-group">
+                    <label for="docLocation">Lokasi ⁕</label>
+                    <input type="text" id="docLocation" placeholder="Masukkan lokasi kegiatan" required />
+                    </div>
+
+                <div class="form-group">
+                  <label for="docPhoto">Foto Dokumentasi (KHUSUS ADMIN)</label>
+                  <input type="file" id="docPhoto" accept="image/*" />
+                  <div class="photo-preview-warp" id="photoPreviewWarp" hidden>
+                    <img id="photoPreviewImg" alt="Pratinjau Foto Kegiatan" />
+                    <button type="button" class="remove-photo-btn" id="removePhotoBtn">Hapus Foto</button> 
+                    </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="docsummary">Ringkasan Kegiatan ⁕</label>
+                      <textarea id="docSummary" rows="3" placeholder="Masukkan ringkasan kegiatan" required></textarea>
+                      </div>
+
+                      <button type="submit" class="btn btn-primary btn-full">Publikasikan Dokumentasi</button>
+                      </div>
+                      <p class="form-feedback" id="formFeedback" role="status" aria-live="polite"></p>
+                      </form>
+                      </div>
+                      </section>
+                      </main>
+        
+
 
   <!-- Footer -->
   <footer class="footer">
@@ -199,6 +274,24 @@
       <p class="modal-body" id="modalSummary"></p>
     </div>
   </div>
+
+  <!-- Modal Login Admin -->
+  <div class="modal-backdrop" id="adminLoginModal" aria-hidden="true>
+    <div class="modal-dialog modal-dialog-sm" role="dialog" aria-modal="true" aria-labelledby="adminLoginTitle">
+      <button class="modal-close" id="adminLoginClose" aria-label="Tutup jendela login">&times;</button>
+      <span class="modal-badge">Otorisasi Pengurus</span>
+      <h3 id="adminLoginTitle">Login Admin</h3>
+      <p class="modal-body-desc">Masukkan PIN admin Team BUROQ untuk membuka akses unggah foto dan pengelolaan arsip kegiatan.</p>
+      <form id="adminLoginForm" novalidate>
+        <div class="form-group">
+          <label for="adminPinInput">PIN Admin</label>
+          <input type="password" id="adminPinInput" placeholder="Masukkan PIN admin" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Masuk Mode Admin</button>
+          <p class="form-feedback" id="adminLoginError" role="alert"></p>
+          </form> 
+          </div>
+          </div>
 
   <script src="main.js"></script>
 </body>
