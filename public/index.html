@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BUROQ — Profil &amp; Dokumentasi Pengabdian Santri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Navigasi Utama -->
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#beranda" class="brand">
+        <img src="assets/logo-buroq.png" alt="Logo BUROQ" class="brand-logo" onerror="this.onerror=null;this.src='assets/logo-buroq.svg';" />
+        <div class="brand-text">
+          <span class="brand-name">TEAM BUROQ</span>
+          <span class="brand-tag">Pengabdian Santri Pondok</span>
+        </div>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Buka atau tutup menu navigasi" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="nav-menu" id="navMenu">
+        <a href="#beranda" class="nav-link">Beranda</a>
+        <a href="#profil" class="nav-link">Profil</a>
+        <a href="#pilar" class="nav-link">Pilar Program</a>
+        <a href="#dokumentasi" class="nav-link">Dokumentasi</a>
+
+        <!-- Menu khusus Admin -->
+        <a href="#catatan" class="nav-link admin-only" hidden>+ Kelola Arsip</a>
+        <button type="button" class="nav-admin-btn" id="openAdminLoginBtn">Login Admin</button>
+        <button type="button" class="nav-logout-btn admin-only" id="adminLogoutBtn" hidden>Keluar Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner Indikator Mode Admin -->
+  <div class="admin-bar admin-only" id="adminStatusBar" hidden>
+    <div class="container admin-bar-inner">
+      <span><strong>Mode Admin Aktif:</strong> Anda dapat mengunggah foto ke server, menambah, dan menghapus dokumentasi kegiatan.</span>
+      <a href="#catatan" class="admin-bar-link">Buka Panel Unggah &rarr;</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="beranda">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="badge">Arsip Resmi Pengabdian Santri</span>
+          <h1>Menghidupkan Khidmah &amp; Jejak Karya Santri <span>BUROQ</span></h1>
+          <p class="hero-desc">
+            Portal profil dan dokumentasi kegiatan pengabdian santri di lingkungan pondok pesantren—merekam pembinaan adab, literasi kitab &amp; pendidikan, serta gotong royong lingkungan pondok.
+          </p>
+          <div class="hero-actions">
+            <a href="#dokumentasi" class="btn btn-primary">Jelajahi Dokumentasi</a>
+            <a href="#profil" class="btn btn-secondary">Tentang BUROQ</a>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat-card">
+              <strong id="statTotalKegiatan">6</strong>
+              <span>Agenda Terdokumentasi</span>
+            </div>
+            <div class="stat-card">
+              <strong>3</strong>
+              <span>Pilar Pengabdian</span>
+            </div>
+            <div class="stat-card">
+              <strong>100%</strong>
+              <span>Khidmah Pondok</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="logo-showcase">
+            <div class="glow-ring"></div>
+            <img src="assets/logo-buroq.png" alt="Logo Identitas BUROQ" class="hero-logo" onerror="this.onerror=null;this.src='assets/logo-buroq.svg';" />
+            <div class="showcase-caption">
+              <strong>Identitas Visual BUROQ</strong>
+              <span>Simbol gerak, ketangguhan, dan pengabdian santri</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Profil Singkat -->
+    <section class="section" id="profil">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Profil Buroq &amp; Khidmah &bull; Berdiri 6 Maret 2025</span>
+          <h2>BUROQ (Babu Mubaroq — باب مبارك): Pintu Keberkahan Pengabdian Santri</h2>
+          <p>
+            Resmi berdiri pada <strong>6 Maret 2025</strong> di <strong>Pondok Pesantren Darussalam, Simokerto, Surabaya</strong>, <strong>BUROQ</strong> merupakan kepanjangan dari <strong>Babu Mubaroq (باب مبارك)</strong> yang bermakna pintu keberkahan. Team ini menghimpun khidmah santri dalam pembinaan adab, pendidikan, lingkungan pondok, dan pelayanan umat secara terstruktur.
+          </p>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <h3>Makna &amp; Sejarah</h3>
+            <p>
+              Kepanjangan dari <strong>Babu Mubaroq (باب مبارك)</strong>, berdiri pada 6 Maret 2025 di Pondok Darussalam Simokerto Surabaya sebagai wadah khidmah santri yang membawa keberkahan dan kesinambungan gerak.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Visi Pengabdian</h3>
+            <p>
+              Mewujudkan santri pengabdi Pondok Pesantren Darussalam Simokerto Surabaya yang beradab, berilmu amaliah, sigap berkhidmah, serta menjadi pintu keberkahan bagi pondok dan masyarakat.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Misi Utama</h3>
+            <p>
+              Mengelola pendampingan pendidikan, perawatan lingkungan pondok, serta syiar sosial di Simokerto, Surabaya dengan arsip yang tertib.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tiga Pilar Program -->
+    <section class="section section-alt" id="pilar">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Kerangka Kerja</span>
+          <h2>Tiga Pilar Pengabdian Santri</h2>
+          <p>
+            Seluruh program pengabdian BUROQ dikelompokkan ke dalam tiga pilar utama agar pembagian tugas dan pelaporan berjalan jelas.
+          </p>
+        </div>
+
+        <div class="pillar-grid">
+          <div class="pillar-card">
+            <span class="pillar-num">01</span>
+            <h3>Pendidikan &amp; Literasi</h3>
+            <p>Bimbingan belajar dan pendampingan akademik santri di asrama maupun madrasah.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num">02</span>
+            <h3>Lingkungan &amp; Sarana</h3>
+            <p>Kerja bakti, penghijauan, perawatan fasilitas pondok, dan penataan ruang belajar agar nyaman dan asri.</p>
+          </div>
+          <div class="pillar-card">
+            <span class="pillar-num">03</span>
+            <h3>Sosial &amp; Syiar Umat</h3>
+            <p>Bakti sosial, santunan, publikasi kegiatan positif, serta pelayanan kegiatan kemasyarakatan sekitar pondok.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri & Dokumentasi Kegiatan -->
+    <section class="section" id="dokumentasi">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Arsip Kegiatan</span>
+          <h2>Dokumentasi Pengabdian Terkini</h2>
+          <p>
+            Filter berdasarkan pilar program atau klik salah satu kartu untuk melihat foto dan detail lengkap pelaksanaan kegiatan.
+          </p>
+        </div>
+
+        <div class="filter-bar" id="filterBar" role="tablist" aria-label="Filter dokumentasi kegiatan">
+          <button class="filter-btn active" data-category="Semua">Semua</button>
+          <button class="filter-btn" data-category="Pendidikan & Literasi">Pendidikan &amp; Literasi</button>
+          <button class="filter-btn" data-category="Lingkungan & Sarana">Lingkungan &amp; Sarana</button>
+          <button class="filter-btn" data-category="Sosial & Syiar Umat">Sosial &amp; Syiar Umat</button>
+        </div>
+
+        <div class="docs-grid" id="docsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Panel Unggah Foto & Catatan Kegiatan (KHUSUS ADMIN) -->
+    <section class="section section-alt admin-only" id="catatan" hidden>
+      <div class="container form-layout">
+        <div class="form-intro">
+          <span class="eyebrow">Panel Khusus Admin</span>
+          <h2>Unggah Foto &amp; Catat Kegiatan</h2>
+          <p>
+            Hanya admin yang sudah login yang dapat menambahkan kegiatan baru, mengunggah foto ke server, atau menghapus catatan arsip.
+          </p>
+          <button type="button" class="btn btn-ghost" id="resetDocsBtn">
+            Reset ke Data Bawaan
+          </button>
+        </div>
+
+        <form class="doc-form" id="docForm" novalidate>
+          <div class="form-group">
+            <label for="docTitle">Judul Kegiatan *</label>
+            <input type="text" id="docTitle" placeholder="Contoh: Kerja Bakti Halaman Masjid" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="docCategory">Pilar Program *</label>
+              <select id="docCategory" required>
+                <option value="Pendidikan & Literasi">Pendidikan &amp; Literasi</option>
+                <option value="Lingkungan & Sarana">Lingkungan &amp; Sarana</option>
+                <option value="Sosial & Syiar Umat">Sosial &amp; Syiar Umat</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="docDate">Tanggal Pelaksanaan *</label>
+              <input type="date" id="docDate" required />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="docLocation">Lokasi *</label>
+              <input type="text" id="docLocation" placeholder="Contoh: Aula Utama Pondok" required />
+            </div>
+
+            <div class="form-group">
+              <label for="docPic">Penanggung Jawab (PJ) *</label>
+              <input type="text" id="docPic" placeholder="Contoh: Divisi Pendidikan" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="docPhoto">Foto Dokumentasi (Maks. 5 MB)</label>
+            <input type="file" id="docPhoto" accept="image/jpeg,image/png,image/webp,image/gif" />
+            <div class="photo-preview-wrap" id="photoPreviewWrap" hidden>
+              <img id="photoPreviewImg" alt="Pratinjau foto kegiatan" />
+              <button type="button" class="remove-photo-btn" id="removePhotoBtn">Hapus Foto</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="docSummary">Deskripsi &amp; Catatan Kegiatan *</label
